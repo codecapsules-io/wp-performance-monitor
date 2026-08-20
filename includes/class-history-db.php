@@ -91,6 +91,7 @@ class CCWP_History_Db {
 	public function insert_raw_sample( array $stats ) {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- own plugin's custom table; $wpdb->insert() already binds/escapes values via the $format array below, no raw SQL involved.
 		$wpdb->insert(
 			$this->table_name(),
 			array(
