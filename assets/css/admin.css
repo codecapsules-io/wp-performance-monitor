@@ -1,0 +1,463 @@
+/**
+ * Scoped entirely under .ccwp-page so this never leaks into the rest of
+ * wp-admin or collides with other plugins. Color tokens mirror the Code
+ * Capsules dashboard's own palette (site/src/scss/styles.scss) and
+ * Bootstrap-semantic status colors used there, reimplemented natively here
+ * rather than pulling in a framework.
+ */
+
+.ccwp-page {
+	--ccwp-yellow: #efd653;
+	--ccwp-blue: #2b57f4;
+	--ccwp-dark: #0f0f0f;
+	--ccwp-light: #ffffff;
+	--ccwp-grey: #6d6d6d;
+	--ccwp-grey-light: #f0f0f1;
+	--ccwp-border: #dcdcde;
+	--ccwp-success: #198754;
+	--ccwp-success-bg: #eaf6f0;
+	--ccwp-warning: #b45f06;
+	--ccwp-warning-bg: #fdf3e3;
+	--ccwp-danger: #dc3545;
+	--ccwp-danger-bg: #fbeaec;
+	--ccwp-info-bg: #eef1fd;
+	--ccwp-radius: 12px;
+	--ccwp-radius-sm: 6px;
+}
+
+.ccwp-page .ccwp-subtitle {
+	color: var(--ccwp-grey);
+	margin-top: -4px;
+}
+
+.ccwp-card {
+	background: var(--ccwp-light);
+	border: 1px solid var(--ccwp-border);
+	border-radius: var(--ccwp-radius);
+	padding: 20px 24px;
+	margin-bottom: 20px;
+}
+
+.ccwp-card__head {
+	margin-bottom: 16px;
+}
+
+.ccwp-card__head--row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.ccwp-card__head h2 {
+	margin: 0 0 4px;
+	font-size: 16px;
+}
+
+.ccwp-card__desc {
+	color: var(--ccwp-grey);
+	margin: 0;
+	font-size: 13px;
+}
+
+.ccwp-placeholder {
+	color: var(--ccwp-grey);
+	font-style: italic;
+}
+
+/* Notices */
+
+.ccwp-notice {
+	display: flex;
+	gap: 14px;
+	align-items: flex-start;
+}
+
+.ccwp-notice .dashicons {
+	font-size: 24px;
+	width: 24px;
+	height: 24px;
+}
+
+.ccwp-notice--info {
+	background: var(--ccwp-info-bg);
+	border-color: var(--ccwp-blue);
+}
+
+.ccwp-notice--info .dashicons {
+	color: var(--ccwp-blue);
+}
+
+/* Health banner */
+
+.ccwp-health-banner {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.ccwp-health-banner__icon {
+	font-size: 28px;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.ccwp-health-banner__body {
+	flex: 1 1 220px;
+}
+
+.ccwp-health-banner__message {
+	margin: 0;
+	font-weight: 600;
+	font-size: 15px;
+}
+
+.ccwp-health-banner__meta {
+	display: flex;
+	gap: 24px;
+	flex-wrap: wrap;
+}
+
+.ccwp-health-banner__meta-item {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+}
+
+.ccwp-health-banner__meta-value {
+	font-weight: 700;
+	font-size: 15px;
+}
+
+.ccwp-health-banner__meta-label {
+	color: var(--ccwp-grey);
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.ccwp-health-banner--healthy {
+	border-color: var(--ccwp-success);
+	background: var(--ccwp-success-bg);
+}
+.ccwp-health-banner--healthy .ccwp-health-banner__icon {
+	color: var(--ccwp-success);
+}
+
+.ccwp-health-banner--warning {
+	border-color: var(--ccwp-warning);
+	background: var(--ccwp-warning-bg);
+}
+.ccwp-health-banner--warning .ccwp-health-banner__icon {
+	color: var(--ccwp-warning);
+}
+
+.ccwp-health-banner--critical {
+	border-color: var(--ccwp-danger);
+	background: var(--ccwp-danger-bg);
+}
+.ccwp-health-banner--critical .ccwp-health-banner__icon {
+	color: var(--ccwp-danger);
+}
+
+/* Stat tiles */
+
+.ccwp-stat-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 16px;
+	margin-bottom: 20px;
+}
+
+.ccwp-stat-tile {
+	background: var(--ccwp-light);
+	border: 1px solid var(--ccwp-border);
+	border-radius: var(--ccwp-radius);
+	padding: 16px;
+}
+
+.ccwp-stat-tile__head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8px;
+}
+
+.ccwp-stat-tile__label {
+	font-size: 12px;
+	color: var(--ccwp-grey);
+}
+
+.ccwp-stat-tile__pill {
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--ccwp-grey-light);
+	color: var(--ccwp-grey);
+}
+
+.ccwp-stat-tile__pill--good {
+	background: var(--ccwp-success-bg);
+	color: var(--ccwp-success);
+}
+.ccwp-stat-tile__pill--warning {
+	background: var(--ccwp-warning-bg);
+	color: var(--ccwp-warning);
+}
+.ccwp-stat-tile__pill--critical {
+	background: var(--ccwp-danger-bg);
+	color: var(--ccwp-danger);
+}
+
+.ccwp-stat-tile__value {
+	font-size: 26px;
+	font-weight: 700;
+	color: var(--ccwp-dark);
+}
+
+.ccwp-stat-tile__sub {
+	font-size: 12px;
+	color: var(--ccwp-grey);
+	margin-top: 4px;
+}
+
+/* Worker grid */
+
+.ccwp-worker-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+	gap: 10px;
+}
+
+.ccwp-worker-tile {
+	border: 1px solid var(--ccwp-border);
+	border-radius: var(--ccwp-radius-sm);
+	padding: 10px;
+	font-size: 11px;
+	background: var(--ccwp-grey-light);
+}
+
+.ccwp-worker-tile--running {
+	border-color: var(--ccwp-success);
+	background: var(--ccwp-success-bg);
+	box-shadow: 0 0 0 1px var(--ccwp-success);
+}
+
+.ccwp-worker-tile__id {
+	font-weight: 700;
+	display: block;
+	margin-bottom: 4px;
+}
+
+.ccwp-worker-tile__state {
+	display: block;
+	color: var(--ccwp-grey);
+	margin-bottom: 6px;
+}
+
+.ccwp-worker-tile--running .ccwp-worker-tile__state {
+	color: var(--ccwp-success);
+	font-weight: 600;
+}
+
+.ccwp-worker-tile__meta {
+	display: block;
+	color: var(--ccwp-grey);
+	line-height: 1.5;
+}
+
+.ccwp-peak-strip {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: var(--ccwp-warning-bg);
+	border: 1px solid var(--ccwp-warning);
+	border-radius: var(--ccwp-radius-sm);
+	padding: 12px 16px;
+	margin-top: 16px;
+	flex-wrap: wrap;
+}
+
+.ccwp-peak-strip .dashicons {
+	color: var(--ccwp-warning);
+}
+
+.ccwp-peak-strip p {
+	margin: 0;
+	flex: 1 1 260px;
+	font-size: 13px;
+}
+
+.ccwp-peak-strip__cta {
+	white-space: nowrap;
+}
+
+/* Two-column layout */
+
+.ccwp-grid-two {
+	display: grid;
+	grid-template-columns: 1.4fr 1fr;
+	gap: 20px;
+}
+
+@media (max-width: 960px) {
+	.ccwp-grid-two {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Time-range tabs — mirrors the plain nav-link pattern used on the Code
+   Capsules dashboard's own Metrics tab (capsule-metrics.page.html), not a
+   component framework. */
+
+.ccwp-tabs {
+	display: flex;
+	gap: 4px;
+	flex-wrap: wrap;
+}
+
+.ccwp-tabs__tab {
+	display: inline-block;
+	padding: 5px 10px;
+	border-radius: var(--ccwp-radius-sm);
+	font-size: 12px;
+	color: var(--ccwp-grey);
+	text-decoration: none;
+	border: 1px solid transparent;
+}
+
+.ccwp-tabs__tab:hover {
+	color: var(--ccwp-dark);
+}
+
+.ccwp-tabs__tab.is-active {
+	background: var(--ccwp-dark);
+	color: var(--ccwp-light);
+}
+
+.ccwp-chart-stats {
+	font-size: 12px;
+	color: var(--ccwp-grey);
+	margin: 0 0 8px;
+}
+
+.ccwp-chart-wrap {
+	position: relative;
+}
+
+.ccwp-chart-gap-notice {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	color: var(--ccwp-grey);
+	margin-top: 10px;
+}
+
+/* Insights list */
+
+.ccwp-insights {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.ccwp-insights li {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	font-size: 13px;
+}
+
+.ccwp-insights .dashicons {
+	flex-shrink: 0;
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	margin-top: 1px;
+}
+
+.ccwp-insight--good .dashicons {
+	color: var(--ccwp-success);
+}
+.ccwp-insight--warning .dashicons {
+	color: var(--ccwp-warning);
+}
+.ccwp-insight--critical .dashicons {
+	color: var(--ccwp-danger);
+}
+
+/* Flow diagram */
+
+.ccwp-flow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.ccwp-flow__stage {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 12px;
+	border-radius: var(--ccwp-radius-sm);
+	background: var(--ccwp-grey-light);
+	min-width: 90px;
+	text-align: center;
+	font-size: 11px;
+}
+
+.ccwp-flow__stage--illustrative {
+	opacity: 0.65;
+}
+
+.ccwp-flow__stage--measured {
+	background: var(--ccwp-info-bg);
+	border: 1px solid var(--ccwp-blue);
+}
+
+.ccwp-flow__label {
+	font-weight: 600;
+}
+
+.ccwp-flow__value {
+	font-family: Consolas, Monaco, monospace;
+	color: var(--ccwp-blue);
+}
+
+.ccwp-flow__badge {
+	font-size: 9px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: var(--ccwp-blue);
+}
+
+.ccwp-flow__arrow {
+	color: var(--ccwp-border);
+	font-size: 16px;
+}
+
+/* Worker table */
+
+.ccwp-worker-table td,
+.ccwp-worker-table th {
+	font-size: 12px;
+}
+
+.ccwp-worker-table-empty-notice {
+	color: var(--ccwp-grey);
+	font-size: 12px;
+	margin-top: 10px;
+}

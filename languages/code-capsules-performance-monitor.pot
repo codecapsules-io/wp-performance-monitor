@@ -1,0 +1,297 @@
+# Copyright (C) 2026 Code Capsules
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Code Capsules Performance Monitor 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/code-capsules-performance-monitor\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-08-20T16:00:28+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: code-capsules-performance-monitor\n"
+
+#. Plugin Name of the plugin
+#: code-capsules-performance-monitor.php
+msgid "Code Capsules Performance Monitor"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: code-capsules-performance-monitor.php
+msgid "https://docs.codecapsules.io/products/wordpress-capsule/"
+msgstr ""
+
+#. Description of the plugin
+#: code-capsules-performance-monitor.php
+msgid "Shows PHP worker and web server performance for WordPress sites hosted on a Code Capsules WordPress Capsule. Reads directly from the capsule's own internal, loopback-only status endpoints — no data leaves the site. On any other host it displays a notice instead of live data."
+msgstr ""
+
+#. Author of the plugin
+#: code-capsules-performance-monitor.php
+#: includes/class-admin-page.php:31
+#: includes/class-admin-page.php:32
+msgid "Code Capsules"
+msgstr ""
+
+#. Author URI of the plugin
+#: code-capsules-performance-monitor.php
+msgid "https://codecapsules.io/"
+msgstr ""
+
+#: admin/views/page-metrics.php:15
+msgid "Code Capsules — PHP Workers"
+msgstr ""
+
+#: admin/views/page-metrics.php:17
+msgid "How many visitors your site can serve at once, and how fast each page is built."
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:18
+msgid "Where a request's time goes"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:20
+msgid "The PHP worker stage is directly measured. The other stages are shown for context, not as measured timings."
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:26
+msgid "Visitor"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:31
+msgid "Nginx"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:36
+msgid "FPM queue"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:42
+msgid "PHP worker"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:44
+msgid "measured"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:49
+msgid "Response"
+msgstr ""
+
+#: admin/views/partial-health-banner.php:9
+#: admin/views/partial-what-this-means.php:12
+#: admin/views/partial-worker-grid.php:15
+#: admin/views/partial-worker-table.php:26
+#: includes/class-admin-page.php:79
+msgid "Loading…"
+msgstr ""
+
+#: admin/views/partial-health-banner.php:14
+msgid "overall status"
+msgstr ""
+
+#: admin/views/partial-health-banner.php:18
+msgid "uptime"
+msgstr ""
+
+#: admin/views/partial-health-banner.php:22
+msgid "requests served"
+msgstr ""
+
+#: admin/views/partial-history-chart.php:9
+#: admin/views/partial-stat-tiles.php:8
+msgid "Page build time"
+msgstr ""
+
+#: admin/views/partial-history-chart.php:11
+msgid "Time PHP spends building each page (before it reaches the visitor). Lower is faster."
+msgstr ""
+
+#: admin/views/partial-history-chart.php:29
+msgid "Page build time over the selected time range"
+msgstr ""
+
+#: admin/views/partial-history-chart.php:34
+msgid "This chart may have gaps if scheduled tasks (WP-Cron) haven't been running reliably on this site."
+msgstr ""
+
+#: admin/views/partial-stat-tiles.php:7
+msgid "Workers busy now"
+msgstr ""
+
+#: admin/views/partial-stat-tiles.php:9
+msgid "Visitors waiting"
+msgstr ""
+
+#: admin/views/partial-stat-tiles.php:10
+msgid "Memory per page"
+msgstr ""
+
+#: admin/views/partial-unsupported-host-notice.php:10
+msgid "No live data to show here — yet."
+msgstr ""
+
+#: admin/views/partial-unsupported-host-notice.php:13
+msgid "This plugin reads directly from the internal performance endpoints built into a Code Capsules WordPress Capsule — the same worker pool and page-build-time data you'd otherwise only see by SSHing in and running your own diagnostics. That endpoint isn't reachable from this site, which usually means it isn't hosted on a Code Capsules WordPress Capsule. The plugin is otherwise inert: it doesn't affect your site's performance, and it doesn't send any data anywhere — every check it runs stays on this server."
+msgstr ""
+
+#: admin/views/partial-unsupported-host-notice.php:16
+msgid "Curious what you're missing? Code Capsules is a WordPress hosting platform built around exactly this kind of visibility — real-time PHP worker and web server metrics, without a support ticket."
+msgstr ""
+
+#: admin/views/partial-unsupported-host-notice.php:20
+msgid "Check again"
+msgstr ""
+
+#: admin/views/partial-unsupported-host-notice.php:23
+msgid "See WordPress hosting on Code Capsules"
+msgstr ""
+
+#: admin/views/partial-unsupported-host-notice.php:26
+msgid "View pricing"
+msgstr ""
+
+#: admin/views/partial-what-this-means.php:8
+msgid "What this means"
+msgstr ""
+
+#: admin/views/partial-what-this-means.php:9
+msgid "Plain-language read on your numbers."
+msgstr ""
+
+#: admin/views/partial-worker-grid.php:8
+msgid "Worker pool"
+msgstr ""
+
+#: admin/views/partial-worker-grid.php:10
+msgid "Each worker builds one page at a time. Your site can serve as many visitors at once as you have workers."
+msgstr ""
+
+#: admin/views/partial-worker-grid.php:25
+msgid "Learn about scaling"
+msgstr ""
+
+#: admin/views/partial-worker-table.php:8
+msgid "Per-worker detail"
+msgstr ""
+
+#: admin/views/partial-worker-table.php:10
+msgid "Drill into each worker's last request. Handy for spotting one worker stuck on a slow plugin. Request paths only — never query strings, which can carry sensitive tokens."
+msgstr ""
+
+#: admin/views/partial-worker-table.php:16
+msgid "Worker"
+msgstr ""
+
+#: admin/views/partial-worker-table.php:17
+msgid "State"
+msgstr ""
+
+#: admin/views/partial-worker-table.php:18
+msgid "Last build"
+msgstr ""
+
+#: admin/views/partial-worker-table.php:19
+msgid "Memory"
+msgstr ""
+
+#: admin/views/partial-worker-table.php:20
+msgid "Requests served"
+msgstr ""
+
+#: admin/views/partial-worker-table.php:21
+msgid "Last path"
+msgstr ""
+
+#: admin/views/partial-worker-table.php:31
+msgid "Per-worker detail is unavailable right now — showing pool-level totals only above."
+msgstr ""
+
+#: includes/class-ajax-controller.php:58
+msgid "Unknown time range."
+msgstr ""
+
+#: includes/class-ajax-controller.php:87
+msgid "Insufficient permissions."
+msgstr ""
+
+#: includes/class-metrics-fetcher.php:35
+msgid "Outbound HTTP requests are blocked by this site's configuration (WP_HTTP_BLOCK_EXTERNAL), so this plugin cannot reach its own loopback metrics endpoint. Add 127.0.0.1 to WP_ACCESSIBLE_HOSTS to allow it."
+msgstr ""
+
+#: includes/class-metrics-fetcher.php:42
+msgid "The internal metrics endpoint was unreachable on a recent check; not retrying yet."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: includes/class-metrics-fetcher.php:66
+#, php-format
+msgid "Internal metrics endpoint returned HTTP %d."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:79
+msgid "The internal metrics endpoint did not return usable data."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:164
+msgid "All workers were recently busy at the same time. Occasional spikes are fine — if this happens often, consider scaling up workers or adding a replica."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:169
+msgid "Plenty of headroom right now — your site can absorb a sudden traffic spike without slowing down."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:177
+msgid "Visitors are currently waiting in the connection queue — the site is at capacity."
+msgstr ""
+
+#. translators: %1$s: average page build time in ms, %2$d: comfort-zone threshold in ms
+#: includes/class-metrics-snapshot.php:186
+#, php-format
+msgid "PHP is where the time goes — %1$sms is PHP running your plugins and theme, well under the %2$dms comfort zone."
+msgstr ""
+
+#. translators: %1$s: average page build time in ms, %2$d: comfort-zone threshold in ms
+#: includes/class-metrics-snapshot.php:195
+#, php-format
+msgid "Pages are averaging %1$sms to build, above the %2$dms comfort zone. Profile slow plugins or add object caching."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:203
+msgid "PHP-FPM worker data is currently unavailable — showing web server data only."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:209
+msgid "Web server connection data is currently unavailable — showing PHP worker data only."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:214
+msgid "Healthy"
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:215
+msgid "Busy"
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:216
+msgid "At capacity"
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:220
+msgid "Your workers are keeping up."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:221
+msgid "Your workers are under pressure."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:222
+msgid "Your site is at capacity right now."
+msgstr ""
+
+#: includes/class-sampler-cron.php:53
+msgid "Every minute (Code Capsules Performance Monitor sampler)"
+msgstr ""
