@@ -39,6 +39,15 @@ trap cleanup EXIT
 
 wp_cli() { docker exec "$N-wp" wp --allow-root --path=/var/www/html "$@"; }
 
+# Plugin Check needs far more memory than PHP's default: it holds the whole
+# PHPCS tokenizer state for every file at once and dies at 256M partway
+# through, which looks exactly like "no findings" if you only check the exit
+# status. Invoke the phar through php directly so -d actually applies.
+wp_cli_big() {
+    docker exec "$N-wp" php -d memory_limit=2G -d error_reporting=E_ALL \
+        /usr/local/bin/wp --allow-root --path=/var/www/html "$@"
+}
+
 echo "==> building the release zip from HEAD"
 ./bin/prepare-publish.sh || exit 1
 
@@ -109,11 +118,26 @@ mkdir -p "$REPO_ROOT/build"
 
 # wp_cli is a `docker exec`, so its stdout arrives here — redirect straight to
 # the host file rather than writing inside the container and copying back.
-wp_cli plugin check "/var/www/html/wp-content/plugins/$SLUG" --format=csv \
+wp_cli_big plugin check "/var/www/html/wp-content/plugins/$SLUG" --format=csv \
     > "$REPORT" 2>&1
 STATUS=$?
 
-[ -s "$REPORT" ] || { echo "error: no report produced" >&2; exit 1; }
+# A checker that died partway through writes an empty or error-only report,
+# which must never be read as "nothing found". Both are hard failures.
+if [ ! -s "$REPORT" ]; then
+    echo "error: Plugin Check produced no report (exit $STATUS)" >&2
+    exit 1
+fi
+if grep -qi '^Error:\|memory size of\|Fatal error' "$REPORT"; then
+    echo "error: Plugin Check did not complete — the report is not a result:" >&2
+    head -5 "$REPORT" >&2
+    exit 1
+fi
+if ! grep -q '^line,column,type,code,message,docs$' "$REPORT" && ! grep -q '^FILE: ' "$REPORT"; then
+    echo "error: Plugin Check output is not in the expected CSV form:" >&2
+    head -5 "$REPORT" >&2
+    exit 1
+fi
 
 # Keep only findings under this plugin's own files. Plugin Check prints
 # "FILE: <path>" section headers followed by CSV rows, so track the current
