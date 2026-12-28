@@ -31,6 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<p class="ccwp-chart-gap-notice" id="ccwp-chart-gap-notice" hidden>
 		<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
-		<?php esc_html_e( 'This chart may have gaps if scheduled tasks (WP-Cron) haven\'t been running reliably on this site.', 'code-capsules-performance-monitor' ); ?>
+		<span><?php esc_html_e( 'This chart may have gaps if scheduled tasks (WP-Cron) haven\'t been running reliably on this site.', 'code-capsules-performance-monitor' ); ?></span>
+		<span data-field="gap-cron-detail"></span>
 	</p>
 </div>

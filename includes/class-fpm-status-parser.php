@@ -1,6 +1,6 @@
 <?php
 /**
- * Parses PHP-FPM's status page (wordpress_git_docker's nginx.conf proxies
+ * Parses PHP-FPM's status page (wordpress_docker's nginx.conf proxies
  * this at /fpm-status on the internal 127.0.0.1:8080 server).
  *
  * We request it as `?full&json`. Whether the nginx internal-server location

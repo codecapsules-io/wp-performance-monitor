@@ -461,3 +461,100 @@
 	font-size: 12px;
 	margin-top: 10px;
 }
+
+/* Flow diagram: per-stage note + the approximation footnote (0.2.0) */
+
+.ccwp-flow__note {
+	font-size: 9px;
+	color: var(--ccwp-grey);
+	line-height: 1.3;
+	max-width: 110px;
+}
+
+.ccwp-flow__footnote {
+	color: var(--ccwp-grey);
+	font-size: 11px;
+	margin: 12px 0 0;
+}
+
+/* Worker pool: the spawned-vs-ceiling summary line (0.2.0) */
+
+.ccwp-worker-grid__summary {
+	color: var(--ccwp-grey);
+	font-size: 12px;
+	margin: 0 0 12px;
+}
+
+.ccwp-worker-grid__summary:empty {
+	display: none;
+}
+
+/* Capacity card (0.2.0) */
+
+.ccwp-capacity__facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 16px;
+	margin: 0;
+}
+
+.ccwp-capacity__fact {
+	background: var(--ccwp-light);
+	border: 1px solid var(--ccwp-border);
+	border-radius: var(--ccwp-radius-sm);
+	padding: 14px;
+}
+
+.ccwp-capacity__fact dt {
+	color: var(--ccwp-grey);
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	margin: 0 0 4px;
+}
+
+.ccwp-capacity__fact dd {
+	font-size: 18px;
+	font-weight: 600;
+	margin: 0;
+}
+
+.ccwp-capacity__hint {
+	color: var(--ccwp-grey);
+	font-size: 11px;
+	line-height: 1.4;
+	margin: 6px 0 0;
+}
+
+.ccwp-capacity__constraint {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin-top: 16px;
+	padding: 12px 14px;
+	background: var(--ccwp-info-bg);
+	border: 1px solid var(--ccwp-blue);
+	border-radius: var(--ccwp-radius-sm);
+	flex-wrap: wrap;
+}
+
+.ccwp-capacity__constraint .dashicons {
+	color: var(--ccwp-blue);
+	flex-shrink: 0;
+}
+
+.ccwp-capacity__constraint p {
+	flex: 1 1 260px;
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	min-width: 0;
+}
+
+.ccwp-capacity__cta {
+	flex-shrink: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}

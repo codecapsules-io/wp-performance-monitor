@@ -1,7 +1,7 @@
 <?php
 /**
  * Talks to the capsule's internal, loopback-only metrics server
- * (127.0.0.1:8080 — see wordpress_git_docker/nginx.conf). That port is
+ * (127.0.0.1:8080 — see wordpress_docker/nginx.conf). That port is
  * unreachable from outside the pod; the only reason a WordPress plugin can
  * reach it at all is that PHP-FPM and nginx run in the same container, so
  * this HTTP call never leaves the box it's running on.

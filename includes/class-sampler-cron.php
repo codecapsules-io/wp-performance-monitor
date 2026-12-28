@@ -3,7 +3,7 @@
  * Drives the history sampler on a WP-Cron schedule.
  *
  * wp-cron reliability is a known weak point on this exact hosting stack —
- * wordpress_git_docker's own readme recommends DISABLE_WP_CRON=true, and
+ * wordpress_docker's own readme recommends DISABLE_WP_CRON=true, and
  * had to build its own internal loopback cron-trigger loop
  * (WP_CRON_TRIGGER_ENABLED, run.sh) because the normal page-load-triggered
  * pseudo-cron self-request gets blocked by DISABLE_PUBLIC_WP_CRON. This

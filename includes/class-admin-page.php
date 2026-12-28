@@ -54,7 +54,7 @@ class CCWP_Admin_Page {
 			'ccwp-chartjs',
 			CCWP_PLUGIN_URL . 'assets/js/vendor/chart.umd.min.js',
 			array(),
-			'4.4.3',
+			'4.5.1',
 			true
 		);
 

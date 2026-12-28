@@ -3,10 +3,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * "Visitors waiting" was replaced by "PHP requests in flight" in 0.2.0. The
+ * runtime stopped letting requests queue — it sheds them at an admission cap
+ * instead — so the old tile read 0 even on a site that was actively turning
+ * visitors away. See partial-flow-diagram.php.
+ */
 $ccwp_tiles = array(
 	'workers-busy' => __( 'Workers busy now', 'code-capsules-performance-monitor' ),
 	'build-time'   => __( 'Page build time', 'code-capsules-performance-monitor' ),
-	'queue'        => __( 'Visitors waiting', 'code-capsules-performance-monitor' ),
+	'inflight'     => __( 'Requests in flight', 'code-capsules-performance-monitor' ),
+	'traffic'      => __( 'Traffic right now', 'code-capsules-performance-monitor' ),
 	'memory'       => __( 'Memory per page', 'code-capsules-performance-monitor' ),
 );
 ?>

@@ -66,6 +66,10 @@ class CCWP_History_Db {
 			avg_memory_bytes BIGINT UNSIGNED DEFAULT NULL,
 			listen_queue SMALLINT UNSIGNED DEFAULT NULL,
 			nginx_active_conn SMALLINT UNSIGNED DEFAULT NULL,
+			workers_max SMALLINT UNSIGNED DEFAULT NULL,
+			inflight SMALLINT UNSIGNED DEFAULT NULL,
+			nginx_requests BIGINT UNSIGNED DEFAULT NULL,
+			fpm_requests BIGINT UNSIGNED DEFAULT NULL,
 			sample_count SMALLINT UNSIGNED NOT NULL DEFAULT 1,
 			PRIMARY KEY  (id),
 			KEY resolution_sampled (resolution_minutes, sampled_at)
@@ -75,6 +79,25 @@ class CCWP_History_Db {
 		dbDelta( $sql );
 
 		update_option( 'ccwp_db_version', CCWP_DB_VERSION );
+	}
+
+	/**
+	 * Runs dbDelta when the stored schema version is behind the code's.
+	 * Activation alone is not enough: a plugin updated in place (the normal
+	 * path for everyone who already has 0.1.x installed) never re-runs its
+	 * activation hook, so the 0.2.0 columns would otherwise never appear.
+	 *
+	 * dbDelta only ever adds the missing columns, so existing history
+	 * survives the upgrade. Rows written before 0.2.0 keep NULL in the new
+	 * columns, which is exactly right: for those samples the worker ceiling
+	 * and the request counters genuinely were not recorded, and the chart
+	 * must not pretend otherwise.
+	 */
+	public function maybe_upgrade() {
+		if ( (string) get_option( 'ccwp_db_version' ) === (string) CCWP_DB_VERSION ) {
+			return;
+		}
+		$this->install();
 	}
 
 	public function uninstall() {
@@ -104,9 +127,13 @@ class CCWP_History_Db {
 				'avg_memory_bytes'   => $stats['avg_memory_bytes'],
 				'listen_queue'       => $stats['listen_queue'],
 				'nginx_active_conn'  => $stats['nginx_active_conn'],
+				'workers_max'        => isset( $stats['workers_max'] ) ? $stats['workers_max'] : null,
+				'inflight'           => isset( $stats['inflight'] ) ? $stats['inflight'] : null,
+				'nginx_requests'     => isset( $stats['nginx_requests'] ) ? $stats['nginx_requests'] : null,
+				'fpm_requests'       => isset( $stats['requests_served'] ) ? $stats['requests_served'] : null,
 				'sample_count'       => 1,
 			),
-			array( '%d', '%d', '%d', '%d', '%f', '%f', '%d', '%d', '%d', '%d' )
+			array( '%d', '%d', '%d', '%d', '%f', '%f', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d' )
 		);
 	}
 
@@ -127,7 +154,7 @@ class CCWP_History_Db {
 		$wpdb->query(
 			$wpdb->prepare(
 				"INSERT INTO {$table_name}
-					(sampled_at, resolution_minutes, workers_busy, workers_total, avg_build_ms, max_build_ms, avg_memory_bytes, listen_queue, nginx_active_conn, sample_count)
+					(sampled_at, resolution_minutes, workers_busy, workers_total, avg_build_ms, max_build_ms, avg_memory_bytes, listen_queue, nginx_active_conn, workers_max, inflight, nginx_requests, fpm_requests, sample_count)
 				SELECT
 					FLOOR(sampled_at / %d) * %d AS bucket,
 					%d,
@@ -138,6 +165,10 @@ class CCWP_History_Db {
 					AVG(avg_memory_bytes),
 					MAX(listen_queue),
 					MAX(nginx_active_conn),
+					MAX(workers_max),
+					MAX(inflight),
+					MAX(nginx_requests),
+					MAX(fpm_requests),
 					COUNT(*)
 				FROM {$table_name}
 				WHERE resolution_minutes = %d AND sampled_at < %d
@@ -185,7 +216,7 @@ class CCWP_History_Db {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own plugin table, name escaped above; other values bound via $wpdb->prepare().
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT sampled_at, avg_build_ms, max_build_ms, workers_busy, workers_total, listen_queue, avg_memory_bytes, nginx_active_conn
+				"SELECT sampled_at, avg_build_ms, max_build_ms, workers_busy, workers_total, workers_max, listen_queue, inflight, avg_memory_bytes, nginx_active_conn
 				FROM {$table_name}
 				WHERE resolution_minutes = %d AND sampled_at >= %d
 				ORDER BY sampled_at ASC",
@@ -213,7 +244,7 @@ class CCWP_History_Db {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own plugin table, name escaped above; other value bound via $wpdb->prepare().
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT workers_busy, workers_total
+				"SELECT workers_busy, workers_total, workers_max
 				FROM {$table_name}
 				WHERE sampled_at >= %d
 				ORDER BY workers_busy DESC
@@ -225,6 +256,89 @@ class CCWP_History_Db {
 		// phpcs:enable
 
 		return $row ? $row : null;
+	}
+
+	/**
+	 * Traffic rates, derived from the two most recent raw samples.
+	 *
+	 * nginx's `requests` counts every request it handled; PHP-FPM's
+	 * `accepted conn` counts only the ones that reached a PHP worker. Both
+	 * are lifetime counters, so the useful numbers are the differences
+	 * between two consecutive samples:
+	 *
+	 *   requests/sec   = d(nginx requests) / dt
+	 *   offload ratio  = 1 - d(fpm accepted) / d(nginx requests)
+	 *
+	 * The offload ratio is how much traffic never woke a PHP worker — page
+	 * cache hits plus static files. It is deliberately labelled "about" in
+	 * the UI, because several things inflate both counters: this plugin's own
+	 * polling, the internal cron trigger, and the two Prometheus exporters
+	 * (the PHP-FPM exporter talks to the pool directly, bypassing nginx,
+	 * which can push the ratio slightly negative — hence the clamp).
+	 *
+	 * Derived from stored history rather than from a per-request transient so
+	 * this costs one indexed SELECT and no writes.
+	 *
+	 * @return array|null Null until two comparable samples exist.
+	 */
+	public function get_recent_rates() {
+		global $wpdb;
+		$table_name = esc_sql( $this->table_name() );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own plugin table, name escaped above; the only value is bound via $wpdb->prepare().
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT sampled_at, nginx_requests, fpm_requests
+				FROM {$table_name}
+				WHERE resolution_minutes = %d
+					AND nginx_requests IS NOT NULL
+				ORDER BY sampled_at DESC
+				LIMIT 2",
+				self::RAW_RESOLUTION_MINUTES
+			),
+			ARRAY_A
+		);
+		// phpcs:enable
+
+		if ( ! $rows || count( $rows ) < 2 ) {
+			return null;
+		}
+
+		list( $newer, $older ) = $rows;
+
+		$elapsed = (int) $newer['sampled_at'] - (int) $older['sampled_at'];
+		if ( $elapsed <= 0 ) {
+			return null;
+		}
+
+		// A sample older than a few minutes makes a "right now" rate
+		// misleading — wp-cron gaps are common on this stack.
+		if ( $elapsed > 5 * MINUTE_IN_SECONDS ) {
+			return null;
+		}
+
+		$nginx_delta = (int) $newer['nginx_requests'] - (int) $older['nginx_requests'];
+
+		// Counters went backwards: the container restarted between samples.
+		if ( $nginx_delta < 0 ) {
+			return null;
+		}
+
+		$offload = null;
+		if ( null !== $newer['fpm_requests'] && null !== $older['fpm_requests'] && $nginx_delta > 0 ) {
+			$fpm_delta = (int) $newer['fpm_requests'] - (int) $older['fpm_requests'];
+			if ( $fpm_delta >= 0 ) {
+				$offload = 1 - ( $fpm_delta / $nginx_delta );
+				$offload = max( 0.0, min( 1.0, $offload ) );
+			}
+		}
+
+		return array(
+			'window_seconds'      => $elapsed,
+			'requests_total'      => $nginx_delta,
+			'requests_per_second' => round( $nginx_delta / $elapsed, 2 ),
+			'offload_ratio'       => $offload,
+		);
 	}
 
 	/**
