@@ -339,8 +339,8 @@ class CCWP_Metrics_Snapshot {
 				$status     = $escalate( $status, 'warning' );
 				$insights[] = array(
 					'level' => 'warning',
-					/* translators: %1$s: in-flight PHP requests, %2$s: the admission limit */
 					'text'  => sprintf(
+						/* translators: %1$s: in-flight PHP requests, %2$s: the admission limit */
 						__( '%1$s of %2$s PHP request slots are in use. Past the limit, new visitors get a "try again shortly" page rather than a slow one.', 'code-capsules-performance-monitor' ),
 						number_format_i18n( (int) $ctx['inflight'] ),
 						number_format_i18n( (int) $ctx['max_inflight'] )
@@ -398,8 +398,8 @@ class CCWP_Metrics_Snapshot {
 			$status     = $escalate( $status, 'warning' );
 			$insights[] = array(
 				'level' => 'warning',
-				/* translators: %1$s: number of autoloaded option rows, %2$s: their total size */
 				'text'  => sprintf(
+					/* translators: %1$s: number of autoloaded option rows, %2$s: their total size */
 					__( 'This site autoloads %1$s option rows (%2$s) on every single page load. That cost is paid before your theme renders anything — usually a sign of plugins left behind after deactivation.', 'code-capsules-performance-monitor' ),
 					number_format_i18n( $ctx['autoload']['rows'] ),
 					size_format( $ctx['autoload']['bytes'] )
@@ -411,8 +411,8 @@ class CCWP_Metrics_Snapshot {
 		if ( ! empty( $ctx['slow_requests'] ) ) {
 			$insights[] = array(
 				'level' => 'warning',
-				/* translators: %s: number of slow requests */
 				'text'  => sprintf(
+					/* translators: %s: number of slow requests */
 					__( 'PHP-FPM has logged %s slow request(s) since it started — individual pages that took long enough to be worth tracing.', 'code-capsules-performance-monitor' ),
 					number_format_i18n( (int) $ctx['slow_requests'] )
 				),
