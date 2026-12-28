@@ -2,9 +2,9 @@
 Contributors: codecapsules
 Tags: performance monitoring, php-fpm, server health, hosting, diagnostics
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,5 +80,13 @@ You can install it anywhere — it's free and open source — but live data only
 
 == Changelog ==
 
+= 0.1.1 =
+* Tested against WordPress 7.2. No functional changes.
+
 = 0.1.0 =
 * Initial release: live worker/connection status, 5-range history chart, plain-language insights, per-worker detail table.
+
+== Upgrade Notice ==
+
+= 0.1.1 =
+Compatibility release: tested against WordPress 7.2. No functional changes.

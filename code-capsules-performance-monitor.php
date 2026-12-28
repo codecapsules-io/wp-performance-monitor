@@ -3,7 +3,7 @@
  * Plugin Name:       Code Capsules Performance Monitor
  * Plugin URI:        https://docs.codecapsules.io/products/wordpress-capsule/
  * Description:       Shows PHP worker and web server performance for WordPress sites hosted on a Code Capsules WordPress Capsule. Reads directly from the capsule's own internal, loopback-only status endpoints — no data leaves the site. On any other host it displays a notice instead of live data.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Code Capsules
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CCWP_VERSION', '0.1.0' );
+define( 'CCWP_VERSION', '0.1.1' );
 define( 'CCWP_DB_VERSION', '1' );
 define( 'CCWP_PLUGIN_FILE', __FILE__ );
 define( 'CCWP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
