@@ -4,7 +4,7 @@
  * historical chart. Deliberately registered ONLY as wp_ajax_{action} —
  * never wp_ajax_nopriv_{action} — because the data behind these endpoints
  * (per-worker request URIs, pool internals) is exactly what
- * wordpress_git_docker's own nginx config keeps loopback-only on purpose.
+ * wordpress_docker's own nginx config keeps loopback-only on purpose.
  * Re-exposing it through an unauthenticated route would recreate the
  * information exposure the platform deliberately prevents. No REST route
  * exists for the same reason — admin-ajax.php with a capability + nonce

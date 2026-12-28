@@ -17,6 +17,9 @@
 		range: cfg.defaultRange,
 		chart: null,
 		liveTimer: null,
+		// Last live snapshot's cron-trigger state, so the chart's gap notice can
+		// say WHY history is missing rather than only that it might be.
+		cronTrigger: null,
 	};
 
 	function ccwpFetch( action, params ) {
@@ -122,12 +125,21 @@
 	function renderStatTiles( data ) {
 		var stats = data.stats;
 
+		// The denominator is the pool's CEILING (pm.max_children), not how many
+		// workers happen to be spawned. PHP-FPM runs pm=dynamic, so the spawned
+		// count tracks current demand — dividing by it meant an idle site with
+		// 3 of 3 spawned workers busy reported 100% and "At capacity".
 		var busyTile = q( '[data-tile="workers-busy"]' );
 		if ( busyTile ) {
-			var busyRatio = stats.workers_total ? stats.workers_busy / stats.workers_total : null;
+			var ceiling = stats.workers_max || stats.workers_spawned || stats.workers_total;
+			var busyRatio = ceiling ? stats.workers_busy / ceiling : null;
 			var busyLevel = null === busyRatio ? '' : ( busyRatio >= 1 ? 'critical' : ( busyRatio >= 0.8 ? 'warning' : 'good' ) );
-			setField( busyTile, 'value', formatNumber( stats.workers_busy ) + ' / ' + formatNumber( stats.workers_total ) );
-			setField( busyTile, 'sub', formatNumber( stats.workers_idle ) + ' free' );
+			setField( busyTile, 'value', formatNumber( stats.workers_busy ) + ' / ' + formatNumber( ceiling ) );
+			if ( stats.workers_max && stats.workers_spawned && stats.workers_spawned < stats.workers_max ) {
+				setField( busyTile, 'sub', formatNumber( stats.workers_spawned ) + ' running, more start on demand' );
+			} else {
+				setField( busyTile, 'sub', formatNumber( stats.workers_idle ) + ' free' );
+			}
 			var pill = busyTile.querySelector( '[data-field="pill"]' );
 			pill.textContent = busyLevel === 'good' ? 'GOOD' : ( busyLevel === 'warning' ? 'BUSY' : ( busyLevel === 'critical' ? 'FULL' : '—' ) );
 			pill.className = 'ccwp-stat-tile__pill' + tilePillClass( busyLevel );
@@ -143,14 +155,51 @@
 			buildPill.className = 'ccwp-stat-tile__pill' + tilePillClass( buildLevel );
 		}
 
-		var queueTile = q( '[data-tile="queue"]' );
-		if ( queueTile ) {
-			var queueLevel = ! stats.listen_queue ? 'good' : 'critical';
-			setField( queueTile, 'value', formatNumber( stats.listen_queue ) );
-			setField( queueTile, 'sub', 'queue ' + formatNumber( stats.listen_queue ) + ' / ' + formatNumber( stats.max_listen_queue ) );
-			var queuePill = queueTile.querySelector( '[data-field="pill"]' );
-			queuePill.textContent = queueLevel === 'good' ? 'NONE' : 'WAITING';
-			queuePill.className = 'ccwp-stat-tile__pill' + tilePillClass( queueLevel );
+		// Replaces the old "Visitors waiting" (listen queue) tile. nginx caps
+		// concurrent PHP requests and sheds past the cap rather than queueing,
+		// so the queue is ~0 by design and headroom is the real signal.
+		var inflightTile = q( '[data-tile="inflight"]' );
+		if ( inflightTile ) {
+			var inflightPill = inflightTile.querySelector( '[data-field="pill"]' );
+			if ( stats.max_inflight && null !== stats.inflight && undefined !== stats.inflight ) {
+				var inflightRatio = stats.inflight / stats.max_inflight;
+				var inflightLevel = inflightRatio >= 1 ? 'critical' : ( inflightRatio >= 0.8 ? 'warning' : 'good' );
+				setField( inflightTile, 'value', formatNumber( stats.inflight ) + ' / ' + formatNumber( stats.max_inflight ) );
+				setField( inflightTile, 'sub', formatNumber( Math.max( 0, stats.max_inflight - stats.inflight ) ) + ' slots free before visitors are turned away' );
+				inflightPill.textContent = inflightLevel === 'good' ? 'ROOM' : ( inflightLevel === 'warning' ? 'TIGHT' : 'SHEDDING' );
+				inflightPill.className = 'ccwp-stat-tile__pill' + tilePillClass( inflightLevel );
+			} else {
+				// No sizing available (not a Code Capsules capsule): fall back to
+				// the raw queue rather than showing a limit we cannot know.
+				setField( inflightTile, 'value', formatNumber( stats.inflight ) );
+				setField( inflightTile, 'sub', 'admission limit unknown on this host' );
+				inflightPill.textContent = '—';
+				inflightPill.className = 'ccwp-stat-tile__pill';
+			}
+		}
+
+		var trafficTile = q( '[data-tile="traffic"]' );
+		if ( trafficTile ) {
+			var trafficPill = trafficTile.querySelector( '[data-field="pill"]' );
+			var rates = data.rates;
+			if ( rates && null !== rates.requests_per_second ) {
+				setField( trafficTile, 'value', rates.requests_per_second + ' /s' );
+				if ( null !== rates.offload_ratio && undefined !== rates.offload_ratio ) {
+					var offloadPct = Math.round( rates.offload_ratio * 100 );
+					setField( trafficTile, 'sub', 'about ' + offloadPct + '% served without PHP' );
+					trafficPill.textContent = offloadPct >= 50 ? 'CACHED' : 'PHP-HEAVY';
+					trafficPill.className = 'ccwp-stat-tile__pill' + tilePillClass( offloadPct >= 50 ? 'good' : 'warning' );
+				} else {
+					setField( trafficTile, 'sub', 'requests per second, all types' );
+					trafficPill.textContent = '—';
+					trafficPill.className = 'ccwp-stat-tile__pill';
+				}
+			} else {
+				setField( trafficTile, 'value', '—' );
+				setField( trafficTile, 'sub', 'needs two history samples a minute apart' );
+				trafficPill.textContent = '—';
+				trafficPill.className = 'ccwp-stat-tile__pill';
+			}
 		}
 
 		var memTile = q( '[data-tile="memory"]' );
@@ -165,6 +214,21 @@
 		if ( ! grid ) {
 			return;
 		}
+
+		// Spell out the spawned-vs-ceiling distinction in words, because the
+		// grid only has a tile per spawned worker and that count moves around.
+		var summary = q( '[data-field="pool-summary"]' );
+		if ( summary ) {
+			var st = data.stats;
+			if ( st.workers_max ) {
+				summary.textContent = st.workers_busy + ' busy · ' + st.workers_spawned +
+					' running · ceiling ' + st.workers_max +
+					( st.workers_spawned < st.workers_max ? ' (more start automatically when traffic needs them)' : '' );
+			} else {
+				summary.textContent = st.workers_busy + ' busy of ' + st.workers_spawned + ' running';
+			}
+		}
+
 		grid.innerHTML = '';
 
 		if ( ! data.workers.length ) {
@@ -205,14 +269,18 @@
 		if ( ! strip ) {
 			return;
 		}
-		var saturated = peak && peak.workers_total && Number( peak.workers_busy ) === Number( peak.workers_total );
+		// Compare the peak against the ceiling, not against however many workers
+		// happened to be spawned at that instant — the latter is true almost
+		// every day and made this strip meaningless.
+		var ceiling = peak && ( peak.workers_max || peak.workers_total );
+		var saturated = peak && ceiling && Number( peak.workers_busy ) >= Number( ceiling );
 		if ( ! saturated ) {
 			strip.hidden = true;
 			return;
 		}
 		strip.hidden = false;
-		setField( strip, 'peak-summary', 'Peak today: ' + peak.workers_busy + ' / ' + peak.workers_total + ' workers busy.' );
-		setField( strip, 'peak-detail', 'You used every worker at least once today. If that happens often, extra visitors start queuing.' );
+		setField( strip, 'peak-summary', 'Peak today: ' + peak.workers_busy + ' / ' + ceiling + ' workers busy.' );
+		setField( strip, 'peak-detail', 'Your pool reached its ceiling at least once today. Past that point new visitors are turned away rather than queued, so if this happens often it is worth scaling up.' );
 	}
 
 	function renderFlowDiagram( data ) {
@@ -220,8 +288,91 @@
 		if ( ! flow ) {
 			return;
 		}
-		setField( flow, 'queue-value', formatNumber( data.stats.listen_queue ) );
-		setField( flow, 'build-value', formatMs( data.stats.avg_build_ms ) );
+		var stats = data.stats;
+
+		// Page cache stage.
+		var cacheNote = 'answered without PHP';
+		var cacheValue = '—';
+		if ( data.page_cache && data.page_cache.available && ! data.page_cache.enabled ) {
+			cacheValue = 'off';
+			cacheNote = 'every visitor reaches PHP';
+		} else if ( data.rates && null !== data.rates.offload_ratio && undefined !== data.rates.offload_ratio ) {
+			cacheValue = '~' + Math.round( data.rates.offload_ratio * 100 ) + '%';
+		}
+		setField( flow, 'cache-value', cacheValue );
+		setField( flow, 'cache-note', cacheNote );
+
+		// Admission stage.
+		if ( stats.max_inflight && null !== stats.inflight && undefined !== stats.inflight ) {
+			setField( flow, 'admission-value', formatNumber( stats.inflight ) + ' / ' + formatNumber( stats.max_inflight ) );
+			setField( flow, 'admission-note', 'PHP requests in flight' );
+		} else {
+			setField( flow, 'admission-value', formatNumber( stats.inflight ) );
+			setField( flow, 'admission-note', 'PHP requests in flight' );
+		}
+
+		setField( flow, 'build-value', formatMs( stats.avg_build_ms ) );
+
+		// Only disclose the approximation when an approximate number is shown.
+		var footnote = document.getElementById( 'ccwp-flow-footnote' );
+		if ( footnote ) {
+			var approximate = data.rates && null !== data.rates.offload_ratio && undefined !== data.rates.offload_ratio;
+			footnote.hidden = ! approximate;
+			if ( approximate ) {
+				footnote.textContent = 'The page cache share is approximate: it compares how many requests the web server handled with how many reached PHP, which also counts static files, and includes this plugin\'s own polling.';
+			}
+		}
+	}
+
+	function renderCapacity( data ) {
+		var card = document.getElementById( 'ccwp-capacity' );
+		if ( ! card ) {
+			return;
+		}
+		var cap = data.capacity;
+		if ( ! cap ) {
+			card.hidden = true;
+			return;
+		}
+		card.hidden = false;
+
+		setField( card, 'capacity-max-workers', formatNumber( cap.max_workers ) + ' workers' );
+		setField( card, 'capacity-max-inflight', formatNumber( cap.max_inflight ) + ' requests' );
+
+		var size = [];
+		if ( cap.memory_mb ) {
+			size.push( cap.memory_mb >= 1024 ? ( cap.memory_mb / 1024 ).toFixed( 1 ) + ' GB' : cap.memory_mb + ' MB' );
+		}
+		if ( cap.cpu_millicores ) {
+			size.push( ( cap.cpu_millicores / 1000 ).toFixed( 2 ).replace( /\.?0+$/, '' ) + ' CPU' );
+		}
+		setField( card, 'capacity-size', size.length ? size.join( ' · ' ) : '—' );
+
+		var cache = data.page_cache;
+		if ( cache && cache.available ) {
+			setField( card, 'capacity-cache', cache.enabled ? 'On (' + cache.ttl + 's)' : 'Off' );
+		} else {
+			setField( card, 'capacity-cache', '—' );
+		}
+
+		var constraintBox = document.getElementById( 'ccwp-capacity-constraint' );
+		if ( ! constraintBox ) {
+			return;
+		}
+		if ( ! cap.constraint_text ) {
+			constraintBox.hidden = true;
+			return;
+		}
+		constraintBox.hidden = false;
+
+		var headlines = {
+			cpu: 'CPU is your limit.',
+			memory: 'Memory is your limit.',
+			both: 'CPU and memory limit you equally.',
+			floor: 'You are on the minimum worker pool.',
+		};
+		setField( constraintBox, 'constraint-headline', headlines[ cap.constraint ] || '' );
+		setField( constraintBox, 'constraint-text', cap.constraint_text );
 	}
 
 	function renderWorkerTable( data ) {
@@ -292,9 +443,12 @@
 		renderHealthBanner( data );
 		renderStatTiles( data );
 		renderWorkerGrid( data );
+		renderCapacity( data );
 		renderFlowDiagram( data );
 		renderWorkerTable( data );
 		renderInsights( data );
+
+		state.cronTrigger = data.cron_trigger || null;
 
 		var app = document.getElementById( 'ccwp-app' );
 		if ( app ) {
@@ -393,6 +547,22 @@
 		}
 		var stale = ! freshness.has_data || ( Math.floor( Date.now() / 1000 ) - freshness.latest_sample_at ) > 180;
 		notice.hidden = ! stale;
+
+		var detail = '';
+		var cron = state.cronTrigger;
+		if ( stale && cron ) {
+			if ( ! cron.enabled ) {
+				detail = ' This capsule has its internal WP-Cron trigger switched off (WP_CRON_TRIGGER_ENABLED), which is why samples stop between admin visits.';
+			} else if ( ! cron.last_run ) {
+				detail = ' The capsule\'s internal WP-Cron trigger is on but has not completed a run yet.';
+			} else {
+				var minutes = Math.floor( ( Math.floor( Date.now() / 1000 ) - cron.last_run ) / 60 );
+				if ( minutes > 5 ) {
+					detail = ' The capsule\'s internal WP-Cron trigger last completed a run ' + minutes + ' minutes ago.';
+				}
+			}
+		}
+		setField( notice, 'gap-cron-detail', detail );
 	}
 
 	function fetchHistory( range ) {

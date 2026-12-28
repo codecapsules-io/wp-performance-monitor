@@ -15,4 +15,5 @@ $ccwp_history->uninstall();
 
 delete_option( 'ccwp_db_version' );
 delete_transient( 'ccwp_host_unreachable' );
+delete_transient( 'ccwp_autoload_weight' );
 delete_transient( 'ccwp_self_heal_lock' );

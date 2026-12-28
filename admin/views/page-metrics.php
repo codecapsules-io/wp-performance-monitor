@@ -24,6 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php include CCWP_PLUGIN_DIR . 'admin/views/partial-health-banner.php'; ?>
 			<?php include CCWP_PLUGIN_DIR . 'admin/views/partial-stat-tiles.php'; ?>
 			<?php include CCWP_PLUGIN_DIR . 'admin/views/partial-worker-grid.php'; ?>
+			<?php include CCWP_PLUGIN_DIR . 'admin/views/partial-capacity-card.php'; ?>
 
 			<div class="ccwp-grid-two">
 				<?php include CCWP_PLUGIN_DIR . 'admin/views/partial-history-chart.php'; ?>

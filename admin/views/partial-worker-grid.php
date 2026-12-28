@@ -7,9 +7,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="ccwp-card__head">
 		<h2><?php esc_html_e( 'Worker pool', 'code-capsules-performance-monitor' ); ?></h2>
 		<p class="ccwp-card__desc">
-			<?php esc_html_e( 'Each worker builds one page at a time. Your site can serve as many visitors at once as you have workers.', 'code-capsules-performance-monitor' ); ?>
+			<?php esc_html_e( 'Each worker builds one page at a time. PHP-FPM starts workers as traffic arrives and stops them when it quietens, so the number of tiles changes — what matters is how many are busy against your ceiling.', 'code-capsules-performance-monitor' ); ?>
 		</p>
 	</div>
+
+	<p class="ccwp-worker-grid__summary" data-field="pool-summary"></p>
 
 	<div class="ccwp-worker-grid" id="ccwp-worker-grid" data-field="worker-grid">
 		<p class="ccwp-placeholder"><?php esc_html_e( 'Loading…', 'code-capsules-performance-monitor' ); ?></p>
