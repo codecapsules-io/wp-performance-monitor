@@ -7,6 +7,14 @@
 # shipping a folder that only belonged in the repo. Checking the tree would
 # miss that class of problem entirely — and would flag this very script.
 #
+# Runs on a stock, native-architecture WordPress rather than the Code Capsules
+# runtime image. Plugin Check is pure static analysis — it needs a WordPress,
+# not THIS WordPress — and the runtime image is linux/amd64 only, so on an
+# Apple-silicon machine every check ran under qemu and took 20+ minutes
+# instead of two. A vanilla install is also closer to what a WordPress.org
+# reviewer runs. (tests/e2e.sh is the opposite case: it must use the real
+# runtime image, because the whole point is the runtime's own endpoints.)
+#
 # Usage:
 #   tests/plugin-check.sh                 # builds the zip from HEAD first
 #   tests/plugin-check.sh <image-ref>
@@ -20,7 +28,7 @@ cd "$(dirname "$0")/.."
 REPO_ROOT="$(pwd)"
 SLUG="code-capsules-performance-monitor"
 
-IMG="${1:-europe-west4-docker.pkg.dev/appstrax/main/wordpress-runtime:php8.4}"
+IMG="${1:-wordpress:php8.3-apache}"
 N="ccwp-pc-$$-$RANDOM"
 
 cleanup() {
@@ -40,7 +48,7 @@ ZIP="$REPO_ROOT/build/$SLUG-$VERSION.zip"
 
 echo "==> starting WordPress"
 docker network create "$N" >/dev/null
-docker run -d --platform linux/amd64 --name "$N-db" --network "$N" \
+docker run -d --name "$N-db" --network "$N" \
     -e MYSQL_ROOT_PASSWORD=pw -e MYSQL_DATABASE=wp mysql:8 >/dev/null
 
 for _ in $(seq 1 90); do
@@ -48,10 +56,18 @@ for _ in $(seq 1 90); do
     sleep 2
 done
 
-docker run -d --platform linux/amd64 --name "$N-wp" --network "$N" -p 0:80 \
+docker run -d --name "$N-wp" --network "$N" -p 0:80 \
     -e WORDPRESS_DB_HOST="$N-db" -e WORDPRESS_DB_USER=root \
     -e WORDPRESS_DB_PASSWORD=pw -e WORDPRESS_DB_NAME=wp \
-    -e SESSION_COOKIE_SECURE=0 "$IMG" >/dev/null
+    "$IMG" >/dev/null
+
+# The stock image ships no WP-CLI; fetch the phar once into the container.
+docker exec "$N-wp" bash -c '
+    set -e
+    command -v wp >/dev/null && exit 0
+    curl -sSLo /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+    chmod +x /usr/local/bin/wp
+' >/dev/null 2>&1 || { echo "error: could not install WP-CLI in the container" >&2; exit 1; }
 
 PORT="$(docker port "$N-wp" 80 | head -1 | cut -d: -f2)"
 for _ in $(seq 1 90); do
