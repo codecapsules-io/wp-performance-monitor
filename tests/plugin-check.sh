@@ -7,13 +7,14 @@
 # shipping a folder that only belonged in the repo. Checking the tree would
 # miss that class of problem entirely — and would flag this very script.
 #
-# Runs on a stock, native-architecture WordPress rather than the Code Capsules
-# runtime image. Plugin Check is pure static analysis — it needs a WordPress,
-# not THIS WordPress — and the runtime image is linux/amd64 only, so on an
-# Apple-silicon machine every check ran under qemu and took 20+ minutes
-# instead of two. A vanilla install is also closer to what a WordPress.org
-# reviewer runs. (tests/e2e.sh is the opposite case: it must use the real
-# runtime image, because the whole point is the runtime's own endpoints.)
+# Uses the Code Capsules runtime image. A stock `wordpress:php8.3-apache` was
+# tried and rejected: on it, Plugin Check never resolved the plugin argument
+# and silently fell back to scanning the WordPress root instead — ~40,000
+# findings from wp-includes and not one from the plugin. That failure mode is
+# indistinguishable from "clean" unless you look at the file paths, which is
+# why the guard below exists.
+#
+# Expect this to take a while (the bundled minified Chart.js is most of it).
 #
 # Usage:
 #   tests/plugin-check.sh                 # builds the zip from HEAD first
@@ -28,7 +29,7 @@ cd "$(dirname "$0")/.."
 REPO_ROOT="$(pwd)"
 SLUG="code-capsules-performance-monitor"
 
-IMG="${1:-wordpress:php8.3-apache}"
+IMG="${1:-europe-west4-docker.pkg.dev/appstrax/main/wordpress-runtime:php8.4}"
 N="ccwp-pc-$$-$RANDOM"
 
 cleanup() {
@@ -57,26 +58,22 @@ ZIP="$REPO_ROOT/build/$SLUG-$VERSION.zip"
 
 echo "==> starting WordPress"
 docker network create "$N" >/dev/null
-docker run -d --name "$N-db" --network "$N" \
+docker run -d --platform linux/amd64 --name "$N-db" --network "$N" \
     -e MYSQL_ROOT_PASSWORD=pw -e MYSQL_DATABASE=wp mysql:8 >/dev/null
 
+# An actual query, not `mysqladmin ping`: ping answers during the server's own
+# initialisation, before it will accept a real connection.
 for _ in $(seq 1 90); do
-    docker exec "$N-db" mysqladmin ping -h127.0.0.1 -uroot -ppw --silent >/dev/null 2>&1 && break
+    docker exec "$N-db" mysql -uroot -ppw -e 'SELECT 1' wp >/dev/null 2>&1 && break
     sleep 2
 done
 
-docker run -d --name "$N-wp" --network "$N" -p 0:80 \
+docker run -d --platform linux/amd64 --name "$N-wp" --network "$N" -p 0:80 \
     -e WORDPRESS_DB_HOST="$N-db" -e WORDPRESS_DB_USER=root \
     -e WORDPRESS_DB_PASSWORD=pw -e WORDPRESS_DB_NAME=wp \
     "$IMG" >/dev/null
 
-# The stock image ships no WP-CLI; fetch the phar once into the container.
-docker exec "$N-wp" bash -c '
-    set -e
-    command -v wp >/dev/null && exit 0
-    curl -sSLo /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
-    chmod +x /usr/local/bin/wp
-' >/dev/null 2>&1 || { echo "error: could not install WP-CLI in the container" >&2; exit 1; }
+
 
 PORT="$(docker port "$N-wp" 80 | head -1 | cut -d: -f2)"
 for _ in $(seq 1 90); do
@@ -118,7 +115,9 @@ mkdir -p "$REPO_ROOT/build"
 
 # wp_cli is a `docker exec`, so its stdout arrives here — redirect straight to
 # the host file rather than writing inside the container and copying back.
-wp_cli_big plugin check "/var/www/html/wp-content/plugins/$SLUG" --format=csv \
+# The plugin NAME, not a path: `wp plugin check` documents <plugin> as
+# "Plugin name", and given a path it falls back to scanning the whole install.
+wp_cli_big plugin check "$SLUG" --format=csv \
     > "$REPORT" 2>&1
 STATUS=$?
 
@@ -136,6 +135,17 @@ fi
 if ! grep -q '^line,column,type,code,message,docs$' "$REPORT" && ! grep -q '^FILE: ' "$REPORT"; then
     echo "error: Plugin Check output is not in the expected CSV form:" >&2
     head -5 "$REPORT" >&2
+    exit 1
+fi
+
+# Guard against the failure that cost the most time to spot: when Plugin Check
+# cannot resolve the plugin it scans the WordPress root instead and reports
+# tens of thousands of findings about core — none about the plugin. Filtered
+# down, that reads as a clean pass. If core files appear, the run is void.
+if grep -qE '^FILE: (wp-includes/|wp-admin/|wp-[a-z-]+\.php)' "$REPORT"; then
+    echo "error: Plugin Check scanned WordPress core, not the plugin — the run is void." >&2
+    echo "       It does this when it cannot resolve the plugin name. Do not read this as a pass." >&2
+    grep -E '^FILE: ' "$REPORT" | head -3 >&2
     exit 1
 fi
 

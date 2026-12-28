@@ -71,9 +71,13 @@ docker run -d --platform linux/amd64 --name "$N-db" --network "$N" \
 # connection. Starting both at once races: the runtime comes up fine, serves
 # "Error establishing a database connection", and every later check then fails
 # for a reason that has nothing to do with the plugin.
+# `mysqladmin ping` answers while the server is still running its own
+# initialisation and will refuse real connections, so WordPress then starts
+# against a database that is up but not usable. Wait for an actual query
+# against the actual database instead.
 db_ready=0
 for _ in $(seq 1 90); do
-    if docker exec "$N-db" mysqladmin ping -h127.0.0.1 -uroot -ppw --silent >/dev/null 2>&1; then
+    if docker exec "$N-db" mysql -uroot -ppw -e 'SELECT 1' wp >/dev/null 2>&1; then
         db_ready=1
         break
     fi
