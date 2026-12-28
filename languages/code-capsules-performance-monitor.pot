@@ -2,42 +2,42 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Code Capsules Performance Monitor 0.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/code-capsules-performance-monitor\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-20T16:00:28+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-28T13:31:19+00:00\n"
+"Project-Id-Version: Code Capsules Performance Monitor 7.2\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/code-capsules-performance-monitor\n"
 "X-Domain: code-capsules-performance-monitor\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: code-capsules-performance-monitor.php
+#: code-capsules-performance-monitor.php:3
 msgid "Code Capsules Performance Monitor"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: code-capsules-performance-monitor.php
+#: code-capsules-performance-monitor.php:4
 msgid "https://docs.codecapsules.io/products/wordpress-capsule/"
 msgstr ""
 
 #. Description of the plugin
-#: code-capsules-performance-monitor.php
+#: code-capsules-performance-monitor.php:5
 msgid "Shows PHP worker and web server performance for WordPress sites hosted on a Code Capsules WordPress Capsule. Reads directly from the capsule's own internal, loopback-only status endpoints — no data leaves the site. On any other host it displays a notice instead of live data."
 msgstr ""
 
 #. Author of the plugin
-#: code-capsules-performance-monitor.php
+#: code-capsules-performance-monitor.php:9
 #: includes/class-admin-page.php:31
 #: includes/class-admin-page.php:32
 msgid "Code Capsules"
 msgstr ""
 
 #. Author URI of the plugin
-#: code-capsules-performance-monitor.php
+#: code-capsules-performance-monitor.php:10
 msgid "https://codecapsules.io/"
 msgstr ""
 
@@ -49,41 +49,95 @@ msgstr ""
 msgid "How many visitors your site can serve at once, and how fast each page is built."
 msgstr ""
 
-#: admin/views/partial-flow-diagram.php:18
-msgid "Where a request's time goes"
+#: admin/views/partial-capacity-card.php:21
+msgid "What this capsule can handle"
 msgstr ""
 
-#: admin/views/partial-flow-diagram.php:20
-msgid "The PHP worker stage is directly measured. The other stages are shown for context, not as measured timings."
+#: admin/views/partial-capacity-card.php:23
+msgid "The limits your capsule sized itself to when it started, and which one is holding you back."
 msgstr ""
 
-#: admin/views/partial-flow-diagram.php:26
-msgid "Visitor"
+#: admin/views/partial-capacity-card.php:29
+msgid "Worker ceiling"
 msgstr ""
 
-#: admin/views/partial-flow-diagram.php:31
-msgid "Nginx"
+#: admin/views/partial-capacity-card.php:31
+msgid "Pages your site can build at the same time."
+msgstr ""
+
+#: admin/views/partial-capacity-card.php:34
+msgid "Admission limit"
+msgstr ""
+
+#: admin/views/partial-capacity-card.php:36
+msgid "Past this many PHP requests at once, new visitors get a \"try again shortly\" page instead of a slow one."
+msgstr ""
+
+#: admin/views/partial-capacity-card.php:39
+msgid "Capsule size"
+msgstr ""
+
+#: admin/views/partial-capacity-card.php:41
+msgid "Memory and CPU this capsule is allowed to use."
+msgstr ""
+
+#: admin/views/partial-capacity-card.php:44
+#: admin/views/partial-flow-diagram.php:48
+msgid "Page cache"
+msgstr ""
+
+#: admin/views/partial-capacity-card.php:46
+msgid "Cached pages are served without using a worker at all."
+msgstr ""
+
+#: admin/views/partial-capacity-card.php:57
+#: admin/views/partial-worker-grid.php:27
+msgid "Learn about scaling"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:28
+msgid "Where a request actually goes"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:30
+msgid "Most requests should stop at the page cache. Only what gets past it costs you a PHP worker — and past the admission limit, visitors are turned away rather than queued."
 msgstr ""
 
 #: admin/views/partial-flow-diagram.php:36
-msgid "FPM queue"
+msgid "Visitor"
 msgstr ""
 
 #: admin/views/partial-flow-diagram.php:42
+msgid "Nginx"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:50
+msgid "answered without PHP"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:56
+msgid "Admission"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:58
+msgid "PHP requests in flight"
+msgstr ""
+
+#: admin/views/partial-flow-diagram.php:64
 msgid "PHP worker"
 msgstr ""
 
-#: admin/views/partial-flow-diagram.php:44
+#: admin/views/partial-flow-diagram.php:66
 msgid "measured"
 msgstr ""
 
-#: admin/views/partial-flow-diagram.php:49
+#: admin/views/partial-flow-diagram.php:72
 msgid "Response"
 msgstr ""
 
 #: admin/views/partial-health-banner.php:9
 #: admin/views/partial-what-this-means.php:12
-#: admin/views/partial-worker-grid.php:15
+#: admin/views/partial-worker-grid.php:17
 #: admin/views/partial-worker-table.php:26
 #: includes/class-admin-page.php:79
 msgid "Loading…"
@@ -102,7 +156,7 @@ msgid "requests served"
 msgstr ""
 
 #: admin/views/partial-history-chart.php:9
-#: admin/views/partial-stat-tiles.php:8
+#: admin/views/partial-stat-tiles.php:14
 msgid "Page build time"
 msgstr ""
 
@@ -118,15 +172,19 @@ msgstr ""
 msgid "This chart may have gaps if scheduled tasks (WP-Cron) haven't been running reliably on this site."
 msgstr ""
 
-#: admin/views/partial-stat-tiles.php:7
+#: admin/views/partial-stat-tiles.php:13
 msgid "Workers busy now"
 msgstr ""
 
-#: admin/views/partial-stat-tiles.php:9
-msgid "Visitors waiting"
+#: admin/views/partial-stat-tiles.php:15
+msgid "Requests in flight"
 msgstr ""
 
-#: admin/views/partial-stat-tiles.php:10
+#: admin/views/partial-stat-tiles.php:16
+msgid "Traffic right now"
+msgstr ""
+
+#: admin/views/partial-stat-tiles.php:17
 msgid "Memory per page"
 msgstr ""
 
@@ -167,11 +225,7 @@ msgid "Worker pool"
 msgstr ""
 
 #: admin/views/partial-worker-grid.php:10
-msgid "Each worker builds one page at a time. Your site can serve as many visitors at once as you have workers."
-msgstr ""
-
-#: admin/views/partial-worker-grid.php:25
-msgid "Learn about scaling"
+msgid "Each worker builds one page at a time. PHP-FPM starts workers as traffic arrives and stops them when it quietens, so the number of tiles changes — what matters is how many are busy against your ceiling."
 msgstr ""
 
 #: admin/views/partial-worker-table.php:8
@@ -232,63 +286,121 @@ msgstr ""
 msgid "Internal metrics endpoint returned HTTP %d."
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:79
+#: includes/class-metrics-snapshot.php:117
 msgid "The internal metrics endpoint did not return usable data."
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:164
-msgid "All workers were recently busy at the same time. Occasional spikes are fine — if this happens often, consider scaling up workers or adding a replica."
+#: includes/class-metrics-snapshot.php:261
+msgid "Your worker count is capped by this capsule's CPU quota, not its memory. More memory would not add workers; more CPU would."
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:169
+#: includes/class-metrics-snapshot.php:262
+msgid "Your worker count is capped by this capsule's memory, not its CPU. More memory would add workers."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:263
+msgid "CPU and memory cap your worker count equally — scaling either on its own would not add workers."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:264
+msgid "This capsule runs the minimum pool of 3 workers, which is more than its CPU and memory budget alone would allow. That floor is deliberate, so one slow request cannot stall the whole site — but a heavy site (WooCommerce, a page builder) wants a bigger plan."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:300
+msgid "Most of your worker pool is busy at once. Occasional spikes are fine — if this happens often, consider scaling up."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:305
 msgid "Plenty of headroom right now — your site can absorb a sudden traffic spike without slowing down."
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:177
-msgid "Visitors are currently waiting in the connection queue — the site is at capacity."
+#. translators: %s: number of times the worker pool hit its ceiling
+#: includes/class-metrics-snapshot.php:319
+#, php-format
+msgid "The worker pool has hit its ceiling %s time since it started. At that moment, new requests had to wait for a worker to free up."
+msgid_plural "The worker pool has hit its ceiling %s times since it started. At those moments, new requests had to wait for a worker to free up."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-metrics-snapshot.php:336
+msgid "Your site is at its admission limit. New visitors are being shown a \"try again shortly\" page instead of waiting in a queue — that is deliberate, so the capsule stays responsive, but it means traffic is being turned away right now."
+msgstr ""
+
+#. translators: %1$s: in-flight PHP requests, %2$s: the admission limit
+#: includes/class-metrics-snapshot.php:344
+#, php-format
+msgid "%1$s of %2$s PHP request slots are in use. Past the limit, new visitors get a \"try again shortly\" page rather than a slow one."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:358
+msgid "The page cache is switched off, so every visitor is served by a PHP worker. Turning it on is usually the single biggest win available to this site."
+msgstr ""
+
+#. translators: %d: percentage of requests served without PHP
+#: includes/class-metrics-snapshot.php:366
+#, php-format
+msgid "About %d%% of requests are served from the page cache or as static files, without waking a PHP worker at all."
+msgstr ""
+
+#. translators: %d: percentage of requests served without PHP
+#: includes/class-metrics-snapshot.php:372
+#, php-format
+msgid "Only about %d%% of requests avoid PHP. The page cache is on, but most traffic is skipping it — logged-in visitors, carts, checkout, search and the REST API are never cached."
 msgstr ""
 
 #. translators: %1$s: average page build time in ms, %2$d: comfort-zone threshold in ms
-#: includes/class-metrics-snapshot.php:186
+#: includes/class-metrics-snapshot.php:384
 #, php-format
 msgid "PHP is where the time goes — %1$sms is PHP running your plugins and theme, well under the %2$dms comfort zone."
 msgstr ""
 
 #. translators: %1$s: average page build time in ms, %2$d: comfort-zone threshold in ms
-#: includes/class-metrics-snapshot.php:195
+#: includes/class-metrics-snapshot.php:391
 #, php-format
 msgid "Pages are averaging %1$sms to build, above the %2$dms comfort zone. Profile slow plugins or add object caching."
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:203
+#. translators: %1$s: number of autoloaded option rows, %2$s: their total size
+#: includes/class-metrics-snapshot.php:403
+#, php-format
+msgid "This site autoloads %1$s option rows (%2$s) on every single page load. That cost is paid before your theme renders anything — usually a sign of plugins left behind after deactivation."
+msgstr ""
+
+#. translators: %s: number of slow requests
+#: includes/class-metrics-snapshot.php:416
+#, php-format
+msgid "PHP-FPM has logged %s slow request(s) since it started — individual pages that took long enough to be worth tracing."
+msgstr ""
+
+#: includes/class-metrics-snapshot.php:426
 msgid "PHP-FPM worker data is currently unavailable — showing web server data only."
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:209
+#: includes/class-metrics-snapshot.php:432
 msgid "Web server connection data is currently unavailable — showing PHP worker data only."
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:214
+#: includes/class-metrics-snapshot.php:437
 msgid "Healthy"
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:215
+#: includes/class-metrics-snapshot.php:438
 msgid "Busy"
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:216
+#: includes/class-metrics-snapshot.php:439
 msgid "At capacity"
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:220
+#: includes/class-metrics-snapshot.php:443
 msgid "Your workers are keeping up."
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:221
+#: includes/class-metrics-snapshot.php:444
 msgid "Your workers are under pressure."
 msgstr ""
 
-#: includes/class-metrics-snapshot.php:222
+#: includes/class-metrics-snapshot.php:445
 msgid "Your site is at capacity right now."
 msgstr ""
 
