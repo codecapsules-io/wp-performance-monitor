@@ -81,18 +81,52 @@ echo "==> WordPress version:    $(wp_cli core version 2>/dev/null)"
 echo "==> checking $SLUG $VERSION"
 echo
 
-# Plugin Check exits non-zero when it finds errors. Capture rather than pipe,
-# so the exit status is the checker's and not tee's.
-OUT="$(wp_cli plugin check "$SLUG" --format=csv 2>&1)"
+# Target the plugin by absolute path, not by slug. Given a slug, Plugin Check
+# has been observed walking the whole WordPress install instead — which buries
+# the plugin's own handful of findings under ~25,000 from wp-includes and
+# turns a 2-minute run into a 15-minute one.
+#
+# Write the report inside the container and copy it out, so a large report is
+# never truncated by whatever is capturing this script's stdout.
+REPORT="$REPO_ROOT/build/plugin-check-$VERSION.csv"
+mkdir -p "$REPO_ROOT/build"
+
+# wp_cli is a `docker exec`, so its stdout arrives here — redirect straight to
+# the host file rather than writing inside the container and copying back.
+wp_cli plugin check "/var/www/html/wp-content/plugins/$SLUG" --format=csv \
+    > "$REPORT" 2>&1
 STATUS=$?
 
-echo "$OUT"
-echo
+[ -s "$REPORT" ] || { echo "error: no report produced" >&2; exit 1; }
 
-ERRORS="$(echo "$OUT" | grep -ci ',error,' )"
-WARNINGS="$(echo "$OUT" | grep -ci ',warning,' )"
+# Keep only findings under this plugin's own files. Plugin Check prints
+# "FILE: <path>" section headers followed by CSV rows, so track the current
+# section and drop anything that is not ours.
+FILTERED="$(awk '
+    /^FILE: / { ours = ($0 ~ /wp-content\/plugins\/'"$SLUG"'/ || $0 !~ /wp-(includes|admin)\//); print_header = $0; next }
+    /^line,column,type,code,message,docs$/ { next }
+    /^[0-9]+,/ {
+        if (ours) {
+            if (print_header != "") { print ""; print print_header; print_header = "" }
+            print
+        }
+    }
+' "$REPORT")"
 
-echo "==> $ERRORS error(s), $WARNINGS warning(s) (checker exit $STATUS)"
+if [ -n "$FILTERED" ]; then
+    echo "$FILTERED"
+    echo
+else
+    echo "(no findings in this plugin's own files)"
+    echo
+fi
+
+ERRORS="$(printf '%s' "$FILTERED" | grep -ci ',ERROR,')"
+WARNINGS="$(printf '%s' "$FILTERED" | grep -ci ',WARNING,')"
+TOTAL_ROWS="$(grep -c '^[0-9]\+,' "$REPORT")"
+
+echo "==> $ERRORS error(s), $WARNINGS warning(s) in $SLUG"
+echo "    (full report: build/plugin-check-$VERSION.csv, $TOTAL_ROWS rows incl. anything outside the plugin; checker exit $STATUS)"
 
 # Errors block a WordPress.org submission; warnings are worth reading but do
 # not, on their own, mean rejection.
